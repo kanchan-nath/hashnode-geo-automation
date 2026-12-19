@@ -198,11 +198,13 @@ def scan_structures(text, lex):
 
 
 def humanize(text, lex):
+    text, code_blocks = protect_code(text)
     text, urls = protect_urls(text)
     text, inv = pass_invisible(text, lex)
     text, typo = pass_typographic(text, lex)
     text, lexi = pass_lexical(text, lex)
     text = restore_urls(text, urls)
+    text = restore_code(text, code_blocks)
     return text.strip() + "\n", {
         "invisible": inv,
         "typographic": typo,

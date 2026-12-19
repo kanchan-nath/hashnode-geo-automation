@@ -11,8 +11,8 @@ Automated market-research, Answer-First GEO/SEO writing, local cover-image rende
 3. **Google Sheet Pipeline ("Hashnode GEO Pipeline")**:
    - Stores researched keywords, PAA queries, SEO meta tags, cover URLs, full Markdown, and publish status (`Draft` -> `Ready` -> `Published` / `Error`).
    - Connected to n8n via `research/apps_script_bridge.gs` (zero OAuth expiry).
-4. **n8n Free GraphQL Publisher (`workflows/hashnode_geo_autopublish.json`)**:
-   - Connects freely to `https://gql.hashnode.com` using n8n's built-in **HTTP Request** node + Hashnode Personal Access Token (`publishPost` mutation).
+4. **n8n Free Playwright Bridge Publisher (`workflows/hashnode_geo_autopublish.json`)**:
+   - Because Hashnode moved its GraphQL API (`gql.hashnode.com`) to paid Pro in May 2026, n8n calls `scripts/hashnode_playwright_bridge.py` (`http://host.docker.internal:5688/publish`) to automate your logged-in Hashnode web editor (`https://hn.new`) for $0.
 
 ## Folder Map
 - `AGENTS.md` — System rules, grounding, and GEO standards

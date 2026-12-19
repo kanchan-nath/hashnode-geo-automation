@@ -1,5 +1,5 @@
 {
-  "name": "Hashnode GEO + SEO Auto-Publisher (GraphQL + Hybrid Cover)",
+  "name": "Hashnode GEO + SEO Auto-Publisher (Free Playwright Bridge + Hybrid Cover)",
   "nodes": [
     {
       "id": "hn-schedule-trigger",
@@ -70,7 +70,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "const rawItems = $input.all().map(i => i.json);\nconst rows = Array.isArray(rawItems[0]) ? rawItems[0] : rawItems;\n\nconst readyRow = rows.find((r) => {\n  const status = String(r.Status || '').trim().toLowerCase();\n  const title = String(r.Title || '').trim();\n  const md = String(r.Content_Markdown || '').trim();\n  return status === 'ready' && title.length > 0 && md.length > 0;\n});\n\nif (!readyRow) {\n  return [{ json: { hasReady: false } }];\n}\n\nconst slug = String(readyRow.Slug || readyRow.Title || '')\n  .toLowerCase()\n  .replace(/[^a-z0-9-]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .slice(0, 75);\n\nconst ghUser = $env.GITHUB_USER || 'kanchan-nath';\nconst ghRepo = $env.GITHUB_REPO || 'hashnode-geo-automation';\nconst ghBranch = $env.GITHUB_BRANCH || 'main';\n\nconst githubCoverUrl = String(readyRow.Cover_Image_URL || '').trim() ||\n  `https://raw.githubusercontent.com/${ghUser}/${ghRepo}/${ghBranch}/covers/${slug}.png`;\n\nconst promptText = String(readyRow.Cover_Image_Prompt || readyRow.Title || 'developer architecture diagram').trim();\nconst fallbackCoverUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptText)}?width=1600&height=840&nologo=true`;\n\nlet parsedTags = [];\ntry {\n  const rawTags = readyRow.Tags_JSON;\n  const arr = typeof rawTags === 'string' ? JSON.parse(rawTags || '[]') : (Array.isArray(rawTags) ? rawTags : []);\n  parsedTags = arr\n    .map((t) => {\n      if (typeof t === 'string') {\n        const s = t.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');\n        return s ? { name: t.trim(), slug: s } : null;\n      }\n      if (t && t.slug) {\n        return { name: String(t.name || t.slug), slug: String(t.slug).toLowerCase() };\n      }\n      return null;\n    })\n    .filter(Boolean)\n    .slice(0, 5);\n} catch (e) {\n  parsedTags = [{ name: 'Web Development', slug: 'web-development' }];\n}\n\nif (parsedTags.length === 0) {\n  parsedTags = [{ name: 'Web Development', slug: 'web-development' }];\n}\n\nreturn [{\n  json: {\n    hasReady: true,\n    row_number: readyRow.row_number,\n    Title: String(readyRow.Title).trim(),\n    Subtitle: String(readyRow.Subtitle || '').trim(),\n    Slug: slug,\n    Content_Markdown: String(readyRow.Content_Markdown),\n    SEO_Meta_Title: String(readyRow.SEO_Meta_Title || readyRow.Title).trim().slice(0, 65),\n    SEO_Meta_Desc: String(readyRow.SEO_Meta_Desc || readyRow.Subtitle || '').trim().slice(0, 160),\n    tags: parsedTags,\n    githubCoverUrl,\n    fallbackCoverUrl\n  }\n}];"
+        "jsCode": "const rawItems = $input.all().map(i => i.json);\nconst rows = Array.isArray(rawItems[0]) ? rawItems[0] : rawItems;\n\nconst readyRow = rows.find((r) => {\n  const status = String(r.Status || '').trim().toLowerCase();\n  const title = String(r.Title || '').trim();\n  const md = String(r.Content_Markdown || '').trim();\n  return status === 'ready' && title.length > 0 && md.length > 0;\n});\n\nif (!readyRow) {\n  return [{ json: { hasReady: false } }];\n}\n\nconst slug = String(readyRow.Slug || readyRow.Title || '')\n  .toLowerCase()\n  .replace(/[^a-z0-9-]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .slice(0, 75);\n\nconst ghUser = $env.GITHUB_USER || 'kanchan-nath';\nconst ghRepo = $env.GITHUB_REPO || 'hashnode-geo-automation';\nconst ghBranch = $env.GITHUB_BRANCH || 'main';\n\nconst githubCoverUrl = String(readyRow.Cover_Image_URL || '').trim() ||\n  `https://raw.githubusercontent.com/${ghUser}/${ghRepo}/${ghBranch}/covers/${slug}.png`;\n\nconst promptText = String(readyRow.Cover_Image_Prompt || readyRow.Title || 'developer architecture diagram').trim();\nconst fallbackCoverUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptText)}?width=1600&height=840&nologo=true`;\n\nlet parsedTags = [];\ntry {\n  const rawTags = readyRow.Tags_JSON;\n  const arr = typeof rawTags === 'string' ? JSON.parse(rawTags || '[]') : (Array.isArray(rawTags) ? rawTags : []);\n  parsedTags = arr\n    .map((t) => {\n      if (typeof t === 'string') {\n        const s = t.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');\n        return s ? { name: t.trim(), slug: s } : null;\n      }\n      if (t && (t.slug || t.name)) {\n        const s = String(t.slug || t.name).toLowerCase().replace(/[^a-z0-9-]+/g, '-');\n        return { name: String(t.name || t.slug), slug: s };\n      }\n      return null;\n    })\n    .filter(Boolean)\n    .slice(0, 5);\n} catch (e) {\n  parsedTags = [{ name: 'Web Development', slug: 'web-development' }];\n}\n\nif (parsedTags.length === 0) {\n  parsedTags = [{ name: 'Web Development', slug: 'web-development' }];\n}\n\nreturn [{\n  json: {\n    hasReady: true,\n    row_number: readyRow.row_number,\n    Title: String(readyRow.Title).trim(),\n    Subtitle: String(readyRow.Subtitle || '').trim(),\n    Slug: slug,\n    Content_Markdown: String(readyRow.Content_Markdown),\n    SEO_Meta_Title: String(readyRow.SEO_Meta_Title || readyRow.Title).trim().slice(0, 65),\n    SEO_Meta_Desc: String(readyRow.SEO_Meta_Desc || readyRow.Subtitle || '').trim().slice(0, 160),\n    tags: parsedTags,\n    githubCoverUrl,\n    fallbackCoverUrl\n  }\n}];"
       }
     },
     {
@@ -150,8 +150,8 @@
       }
     },
     {
-      "id": "hn-build-graphql",
-      "name": "Resolve Hybrid Cover & Build GraphQL",
+      "id": "hn-build-bridge",
+      "name": "Resolve Hybrid Cover & Build Bridge Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -159,12 +159,12 @@
         -20
       ],
       "parameters": {
-        "jsCode": "const article = $('Pick Next Ready Article').first().json;\nconst headResp = $input.first().json || {};\n\nconst statusCode = Number(headResp.statusCode || 0);\nconst gitHubOk = !headResp.error && statusCode >= 200 && statusCode < 300;\nconst finalCoverUrl = gitHubOk ? article.githubCoverUrl : article.fallbackCoverUrl;\nconst coverSource = gitHubOk ? 'github_local_render' : 'pollinations_fallback';\n\nconst mutation = `\n  mutation PublishPost($input: PublishPostInput!) {\n    publishPost(input: $input) {\n      post {\n        id\n        slug\n        url\n        title\n      }\n    }\n  }\n`;\n\nconst inputObj = {\n  publicationId: String($env.HASHNODE_PUBLICATION_ID || '').trim(),\n  title: article.Title,\n  contentMarkdown: article.Content_Markdown,\n  slug: article.Slug,\n  tags: article.tags,\n  coverImageOptions: {\n    coverImageURL: finalCoverUrl,\n    isCoverAttributionHidden: true\n  },\n  metaTags: {\n    title: article.SEO_Meta_Title,\n    description: article.SEO_Meta_Desc,\n    image: finalCoverUrl\n  },\n  settings: {\n    enableTableOfContent: true\n  }\n};\n\nif (article.Subtitle) {\n  inputObj.subtitle = article.Subtitle;\n}\n\nreturn [{\n  json: {\n    row_number: article.row_number,\n    finalCoverUrl,\n    coverSource,\n    graphqlBody: {\n      query: mutation,\n      variables: {\n        input: inputObj\n      }\n    }\n  }\n}];"
+        "jsCode": "const article = $('Pick Next Ready Article').first().json;\nconst headResp = $input.first().json || {};\n\nconst statusCode = Number(headResp.statusCode || 0);\nconst gitHubOk = !headResp.error && statusCode >= 200 && statusCode < 300;\nconst finalCoverUrl = gitHubOk ? article.githubCoverUrl : article.fallbackCoverUrl;\nconst coverSource = gitHubOk ? 'github_local_render' : 'pollinations_fallback';\nconst dryRun = String($env.HASHNODE_DRY_RUN || 'false').toLowerCase() === 'true';\n\nreturn [{\n  json: {\n    row_number: article.row_number,\n    finalCoverUrl,\n    coverSource,\n    bridgeBody: {\n      Title: article.Title,\n      Subtitle: article.Subtitle,\n      Slug: article.Slug,\n      Content_Markdown: article.Content_Markdown,\n      tags: article.tags,\n      SEO_Meta_Title: article.SEO_Meta_Title,\n      SEO_Meta_Desc: article.SEO_Meta_Desc,\n      Cover_Image_URL: finalCoverUrl,\n      Hashnode_Host: $env.HASHNODE_HOST || 'kanchannath.hashnode.dev',\n      Dry_Run: dryRun\n    }\n  }\n}];"
       }
     },
     {
-      "id": "hn-graphql-publish",
-      "name": "Hashnode GraphQL: publishPost",
+      "id": "hn-bridge-publish",
+      "name": "Publish via Free Local Playwright Bridge",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -174,29 +174,25 @@
       "continueOnFail": true,
       "parameters": {
         "method": "POST",
-        "url": "https://gql.hashnode.com",
+        "url": "={{ $env.HASHNODE_BRIDGE_URL || 'http://host.docker.internal:5688/publish' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ $env.HASHNODE_PAT }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
             },
             {
-              "name": "Accept",
-              "value": "application/json"
+              "name": "x-bridge-secret",
+              "value": "={{ $env.HASHNODE_BRIDGE_SECRET || '' }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.graphqlBody) }}",
+        "jsonBody": "={{ JSON.stringify($json.bridgeBody) }}",
         "options": {
-          "timeout": 20000
+          "timeout": 120000
         }
       }
     },
@@ -210,7 +206,7 @@
         -20
       ],
       "parameters": {
-        "jsCode": "const ctx = $('Resolve Hybrid Cover & Build GraphQL').first().json;\nconst res = $input.first().json || {};\n\nconst post = res?.data?.publishPost?.post || null;\nconst gqlErrors = Array.isArray(res?.errors) ? res.errors : null;\nconst publishOk = Boolean(post && post.url && !gqlErrors && !res.error);\n\nconst nowIst = new Date().toLocaleString('sv-SE', {\n  timeZone: 'Asia/Kolkata',\n  hour12: false\n}).slice(0, 16) + ' IST';\n\nlet errorMsg = '';\nif (!publishOk) {\n  if (gqlErrors) {\n    errorMsg = gqlErrors.map(e => e.message).join(' | ');\n  } else if (res.error) {\n    errorMsg = typeof res.error === 'string' ? res.error : JSON.stringify(res.error);\n  } else {\n    errorMsg = JSON.stringify(res).slice(0, 500);\n  }\n}\n\nreturn [{\n  json: {\n    publishOk,\n    row_number: ctx.row_number,\n    finalCoverUrl: ctx.finalCoverUrl,\n    coverSource: ctx.coverSource,\n    postUrl: post ? post.url : '',\n    postId: post ? post.id : '',\n    publishedAt: nowIst,\n    errorMsg\n  }\n}];"
+        "jsCode": "const ctx = $('Resolve Hybrid Cover & Build Bridge Payload').first().json;\nconst res = $input.first().json || {};\n\nconst publishOk = res.ok === true && res.mode === 'published' && Boolean(res.url);\nconst isDryRun = res.ok === true && res.mode === 'dry_run';\n\nconst nowIst = new Date().toLocaleString('sv-SE', {\n  timeZone: 'Asia/Kolkata',\n  hour12: false\n}).slice(0, 16) + ' IST';\n\nlet errorMsg = '';\nif (!publishOk && !isDryRun) {\n  if (res.errorCode || res.error) {\n    errorMsg = `${res.errorCode || 'BRIDGE_ERROR'}: ${res.error || JSON.stringify(res)}`;\n  } else {\n    errorMsg = JSON.stringify(res).slice(0, 500);\n  }\n}\n\nreturn [{\n  json: {\n    publishOk,\n    isDryRun,\n    row_number: ctx.row_number,\n    finalCoverUrl: ctx.finalCoverUrl,\n    coverSource: ctx.coverSource,\n    postUrl: res.url || '',\n    postId: res.slug || '',\n    publishedAt: nowIst,\n    errorMsg\n  }\n}];"
       }
     },
     {
@@ -285,7 +281,7 @@
         "url": "={{ $env.HASHNODE_APPS_SCRIPT_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ row_number: $json.row_number, Status: 'Error', Cover_Image_URL: $json.finalCoverUrl, Error_Log: $json.errorMsg }) }}",
+        "jsonBody": "={{ JSON.stringify({ row_number: $json.row_number, Status: $json.isDryRun ? 'Draft' : 'Error', Cover_Image_URL: $json.finalCoverUrl, Error_Log: $json.isDryRun ? 'Dry-run verified: ' + $json.postUrl : $json.errorMsg }) }}",
         "options": {
           "redirect": {
             "redirect": {
@@ -363,25 +359,25 @@
       "main": [
         [
           {
-            "node": "Resolve Hybrid Cover & Build GraphQL",
+            "node": "Resolve Hybrid Cover & Build Bridge Payload",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Resolve Hybrid Cover & Build GraphQL": {
+    "Resolve Hybrid Cover & Build Bridge Payload": {
       "main": [
         [
           {
-            "node": "Hashnode GraphQL: publishPost",
+            "node": "Publish via Free Local Playwright Bridge",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Hashnode GraphQL: publishPost": {
+    "Publish via Free Local Playwright Bridge": {
       "main": [
         [
           {

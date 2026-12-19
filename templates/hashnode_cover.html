@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1600, height=840, initial-scale=1.0" />
+  <title>Hashnode Cover Renderer</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #0f172a;
+      --grid: rgba(148, 163, 184, 0.08);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --glow: rgba(56, 189, 248, 0.22);
+    }
+
+    body[data-theme="emerald"] {
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --glow: rgba(52, 211, 153, 0.22);
+    }
+
+    body[data-theme="amber"] {
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.15);
+      --glow: rgba(251, 146, 60, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1600px;
+      height: 840px;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1600px;
+      height: 840px;
+      padding: 68px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .glow-orb {
+      position: absolute;
+      top: -160px;
+      right: -120px;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .glow-orb-bottom {
+      position: absolute;
+      bottom: -240px;
+      left: -140px;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .url-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      color: var(--muted);
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .main-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 48px;
+      align-items: center;
+      margin: auto 0;
+    }
+
+    .headline {
+      font-size: 74px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 24px;
+      word-break: break-word;
+    }
+
+    .headline .hl {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-color: rgba(56, 189, 248, 0.35);
+      text-underline-offset: 10px;
+      text-decoration-thickness: 6px;
+    }
+
+    body[data-theme="emerald"] .headline .hl {
+      text-decoration-color: rgba(52, 211, 153, 0.35);
+    }
+
+    body[data-theme="amber"] .headline .hl {
+      text-decoration-color: rgba(251, 146, 60, 0.35);
+    }
+
+    .subtitle {
+      font-size: 28px;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 820px;
+      font-weight: 500;
+    }
+
+    .terminal-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .term-btn {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+    .b-red { background: #ef4444; }
+    .b-yel { background: #eab308; }
+    .b-grn { background: #22c55e; }
+
+    .term-title {
+      margin-left: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .term-body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 19px;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .k { color: var(--accent); font-weight: 700; }
+    .s { color: #a7f3d0; }
+    .c { color: #64748b; }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 20px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #090d16;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body data-theme="obsidian">
+  <div class="canvas">
+    <div class="glow-orb"></div>
+    <div class="glow-orb-bottom"></div>
+
+    <div class="top-bar">
+      <div class="eyebrow"><span class="dot"></span><span id="eyebrow">ENGINEERING DEEP DIVE</span></div>
+      <div class="url-pill" id="slugPill">kanchannath.hashnode.dev</div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <h1 class="headline" id="headline">Build Zero-Downtime AI Agents</h1>
+        <p class="subtitle" id="subtitle">Production patterns for Google SEO, AI search citations, and resilient workflows.</p>
+      </div>
+
+      <div class="terminal-card">
+        <div class="term-head">
+          <span class="term-btn b-red"></span>
+          <span class="term-btn b-yel"></span>
+          <span class="term-btn b-grn"></span>
+          <span class="term-title" id="termFile">pipeline.config.ts</span>
+        </div>
+        <div class="term-body" id="termBody">
+          <div><span class="c">// Answer-First GEO</span></div>
+          <div><span class="k">status</span>: <span class="s">"indexed"</span>,</div>
+          <div><span class="k">citations</span>: <span class="s">"verified"</span>,</div>
+          <div><span class="k">format</span>: <span class="s">"1600x840"</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="badges" id="badges"></div>
+      <div class="author">
+        <div class="avatar">KN</div>
+        <span>Kanchan Nath</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.renderCover = function (spec) {
+      const theme = spec.theme || "obsidian";
+      document.body.setAttribute("data-theme", theme);
+
+      document.getElementById("eyebrow").textContent = spec.eyebrow || "ENGINEERING GUIDE";
+      document.getElementById("subtitle").textContent = spec.subtitle || "";
+      document.getElementById("slugPill").textContent = "kanchannath.hashnode.dev";
+
+      const headlineEl = document.getElementById("headline");
+      const rawHeadline = spec.headline || "Production Engineering Guide";
+      const highlight = (spec.highlight || "").trim();
+
+      headlineEl.textContent = "";
+      if (highlight && rawHeadline.toLowerCase().includes(highlight.toLowerCase())) {
+        const idx = rawHeadline.toLowerCase().indexOf(highlight.toLowerCase());
+        const before = rawHeadline.slice(0, idx);
+        const match = rawHeadline.slice(idx, idx + highlight.length);
+        const after = rawHeadline.slice(idx + highlight.length);
+        if (before) headlineEl.appendChild(document.createTextNode(before));
+        const span = document.createElement("span");
+        span.className = "hl";
+        span.textContent = match;
+        headlineEl.appendChild(span);
+        if (after) headlineEl.appendChild(document.createTextNode(after));
+      } else {
+        headlineEl.textContent = rawHeadline;
+      }
+
+      const badgesEl = document.getElementById("badges");
+      badgesEl.innerHTML = "";
+      (spec.badges || ["Node.js", "n8n", "Gemini"]).slice(0, 5).forEach((b) => {
+        const div = document.createElement("div");
+        div.className = "badge";
+        div.textContent = b.trim();
+        badgesEl.appendChild(div);
+      });
+
+      if (spec.termFile) {
+        document.getElementById("termFile").textContent = spec.termFile;
+      }
+      if (Array.isArray(spec.termLines) && spec.termLines.length > 0) {
+        const tb = document.getElementById("termBody");
+        tb.innerHTML = "";
+        spec.termLines.slice(0, 5).forEach((line) => {
+          const row = document.createElement("div");
+          row.textContent = line;
+          tb.appendChild(row);
+        });
+      }
+    };
+  </script>
+</body>
+</html>

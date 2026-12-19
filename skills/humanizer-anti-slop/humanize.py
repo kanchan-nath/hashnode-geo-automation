@@ -37,6 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+")
+CODE_BLOCK_RE = re.compile(r"```[\s\S]*?```|`[^`\n]+`")
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 
 
@@ -51,6 +52,23 @@ def _cp(spec):
         a, b = spec.split("-")
         return (int(a[2:], 16), int(b[2:], 16))
     return int(spec[2:], 16)
+
+
+def protect_code(text):
+    """Swap fenced and inline code blocks for placeholders so no pass alters syntax."""
+    found = []
+
+    def stash(m):
+        found.append(m.group(0))
+        return f"\x00CODE{len(found) - 1}\x00"
+
+    return CODE_BLOCK_RE.sub(stash, text), found
+
+
+def restore_code(text, found):
+    for i, block in enumerate(found):
+        text = text.replace(f"\x00CODE{i}\x00", block)
+    return text
 
 
 def protect_urls(text):

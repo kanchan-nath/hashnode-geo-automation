@@ -31,18 +31,18 @@ For example, if you're explaining Zod request validation in Express, don't spend
 import { z } from 'zod';
 
 const createPostSchema = z.object({
- title: z.string().min(10).max(120)
- slug: z.string().regex(/^[a-z0-9-]+$/)
- tags: z.array(z.string()).min(1).max(5)
+  title: z.string().min(10).max(120),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  tags: z.array(z.string()).min(1).max(5),
 });
 
 export const validatePostPayload = (req, res, next) => {
- const parsed = createPostSchema.safeParse(req.body);
- if (!parsed.success) {
- return res.status(400).json({ ok: false, errors: parsed.error.flatten() });
- }
- req.validatedBody = parsed.data;
- return next();
+  const parsed = createPostSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ ok: false, errors: parsed.error.flatten() });
+  }
+  req.validatedBody = parsed.data;
+  return next();
 };
 ```
 
@@ -58,16 +58,16 @@ Here's a quick validation checklist you can run before publishing any Markdown p
 
 ```python
 def check_geo_basics(markdown: str) -> list[str]:
- issues = []
- lines = markdown.splitlines()
- top_30 = "\n".join(lines[: max(15, len(lines) // 3)]).lower()
- if "quick answer" not in top_30 and "tl;dr" not in top_30:
- issues.append("Move Quick Answer (TL;DR) into the first 30%.")
- if "|" not in markdown:
- issues.append("Add at least one Markdown comparison table.")
- if "frequently asked questions" not in markdown.lower():
- issues.append("Add a short FAQ section at the bottom.")
- return issues
+    issues = []
+    lines = markdown.splitlines()
+    top_30 = "\n".join(lines[: max(15, len(lines) // 3)]).lower()
+    if "quick answer" not in top_30 and "tl;dr" not in top_30:
+        issues.append("Move Quick Answer (TL;DR) into the first 30%.")
+    if "|" not in markdown:
+        issues.append("Add at least one Markdown comparison table.")
+    if "frequently asked questions" not in markdown.lower():
+        issues.append("Add a short FAQ section at the bottom.")
+    return issues
 ```
 
 ## What SEO Metadata Still Matters on Hashnode?
